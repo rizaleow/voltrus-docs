@@ -1,0 +1,14 @@
+sequenceDiagram
+    participant S as Voltrus Server (air-gapped)
+    participant P as Operator + Internet PC
+    participant A as activate.voltrus.id (activation server)
+    S->>S: ./voltrus --generate-request KEY
+    Note over S: license-request.bin = fingerprint + key
+    S-->>P: copy license-request.bin
+    P->>A: upload license-request.bin
+    A->>A: verify key, sign with private key
+    A-->>P: license-activation.bin
+    P-->>S: copy license-activation.bin
+    S->>S: ./voltrus --import-activation license-activation.bin
+    Note over S: verify signature (embedded public key) + bind hardware
+    S->>S: ./voltrus --license-status

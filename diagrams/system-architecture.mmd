@@ -1,0 +1,46 @@
+flowchart TB
+    subgraph ext[External]
+        BR[Browser / SDK / BI tool]
+        DEV[Field devices]
+    end
+
+    subgraph bin["voltrus-core (single static binary)"]
+        subgraph http[axum HTTP server :3000]
+            UI[Embedded web UI<br/>rust-embed]
+            REST[REST API + SSE]
+            SWG[Swagger UI<br/>utoipa]
+            AUTH[Auth / session layer]
+        end
+        LIC[Licensing module]
+        DRV[Protocol driver layer<br/>trait-based]
+        POLL[Acquisition / poller tasks<br/>tokio]
+        CACHE[Live in-memory tag cache<br/>watch channels]
+        PERS[Persister]
+        FLOW[Data Flow Engine]
+        ALRM[Alarm engine]
+        NOTI[Notification dispatch]
+        RET[Retention / downsampling worker]
+        DB[(SQLite data.db<br/>rusqlite, WAL)]
+    end
+
+    BR -->|HTTP / SSE| http
+    http --> AUTH
+    AUTH --> REST
+    AUTH --> UI
+    REST --> DB
+    REST -.->|live values| CACHE
+    LIC --- AUTH
+
+    DEV <-->|protocols| DRV
+    DRV --> POLL
+    POLL --> CACHE
+    CACHE --> PERS
+    PERS --> DB
+    CACHE --> ALRM
+    CACHE --> FLOW
+    ALRM --> NOTI
+    FLOW --> NOTI
+    FLOW -.->|virtual tags| CACHE
+    ALRM --> DB
+    CACHE -->|broadcast| REST
+    RET --> DB

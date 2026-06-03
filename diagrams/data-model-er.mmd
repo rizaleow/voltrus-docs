@@ -1,0 +1,121 @@
+erDiagram
+    DEVICE ||--o{ TAG : "has"
+    TAG ||--o{ SAMPLE : "produces"
+    TAG ||--o{ ALARM : "raises"
+    DEVICE ||--o{ ALARM : "scopes"
+    FLOW ||--o{ FLOW_RUN : "logs"
+    FLOW ||--o{ TAG : "emits virtual"
+    SCREEN ||--o{ SCREEN_WIDGET : "contains"
+    SCREEN_WIDGET }o--|| TAG : "binds"
+    USER ||--o{ API_KEY : "owns"
+    USER ||--o{ AUDIT_LOG : "acts"
+    ROLE ||--o{ USER : "assigned"
+    RETENTION_TIER ||--o{ SAMPLE : "governs"
+
+    DEVICE {
+        int id PK
+        text name
+        text protocol
+        text address
+        int unit_id
+        int interval_ms
+        int enabled
+        text config_json
+        int created_at
+    }
+    TAG {
+        int id PK
+        int device_id FK
+        text name
+        text data_type
+        text endian
+        real scale
+        text unit
+        int address
+        real warning_threshold
+        real critical_threshold
+        int is_virtual
+        int flow_id FK
+    }
+    SAMPLE {
+        int tag_id FK
+        int ts_ms
+        real value
+        text tier
+    }
+    ALARM {
+        int id PK
+        int tag_id FK
+        int device_id FK
+        text severity
+        text state
+        real value
+        int raised_at
+        int acked_at
+        int cleared_at
+        text acked_by
+    }
+    FLOW {
+        int id PK
+        text name
+        text definition_json
+        text trigger_type
+        int enabled
+    }
+    FLOW_RUN {
+        int id PK
+        int flow_id FK
+        int started_at
+        int duration_us
+        text status
+        text log_json
+    }
+    SCREEN {
+        int id PK
+        text name
+        text layout_json
+        int is_responsive
+    }
+    SCREEN_WIDGET {
+        int id PK
+        int screen_id FK
+        int tag_id FK
+        text widget_type
+        text props_json
+    }
+    USER {
+        int id PK
+        text username
+        text password_hash
+        int role_id FK
+        int enabled
+        text source
+    }
+    ROLE {
+        int id PK
+        text name
+        text permissions_json
+    }
+    API_KEY {
+        int id PK
+        int user_id FK
+        text prefix
+        text key_hash
+        int created_at
+        int last_used
+    }
+    AUDIT_LOG {
+        int id PK
+        int ts_ms
+        text username
+        text action
+        text before_json
+        text after_json
+        text signature
+    }
+    RETENTION_TIER {
+        text name PK
+        int keep_secs
+        text downsample_to
+        int archive
+    }

@@ -1,0 +1,13 @@
+stateDiagram-v2
+    [*] --> Normal
+    Normal --> Warning : value >= warning_threshold
+    Normal --> Critical : value >= critical_threshold
+    Warning --> Critical : value >= critical_threshold
+    Critical --> Warning : value < critical_threshold
+    Warning --> Active : raise instance
+    Critical --> Active : raise instance
+    Active --> Acked : operator ack
+    Acked --> Cleared : value back in band
+    Active --> Cleared : value back in band (auto)
+    Cleared --> Normal : settle
+    Cleared --> [*]

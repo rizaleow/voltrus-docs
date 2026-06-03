@@ -1,0 +1,36 @@
+flowchart LR
+    subgraph pollers[Poller tasks - one per device]
+        P1[poller dev1]
+        P2[poller dev2]
+        Pn[poller devN]
+    end
+
+    CACHE[(Live tag cache<br/>Arc RwLock + watch)]
+    PERSQ{{mpsc sample queue}}
+    PERS[Persister task]
+    DB[(SQLite)]
+    BCAST{{broadcast channel}}
+    SSE[SSE broadcaster]
+    ALRM[Alarm engine task]
+    FLOW[Flow-engine executor]
+    NOTIQ{{mpsc notify queue}}
+    NOTI[Notification dispatcher]
+    RET[Retention worker]
+    SHUT[/watch shutdown/]
+
+    P1 --> CACHE
+    P2 --> CACHE
+    Pn --> CACHE
+    CACHE --> PERSQ --> PERS --> DB
+    CACHE --> BCAST --> SSE
+    CACHE --> ALRM
+    CACHE --> FLOW
+    ALRM --> NOTIQ
+    FLOW --> NOTIQ
+    NOTIQ --> NOTI
+    RET --> DB
+    SHUT -.-> pollers
+    SHUT -.-> PERS
+    SHUT -.-> RET
+    SHUT -.-> ALRM
+    SHUT -.-> FLOW

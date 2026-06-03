@@ -1,0 +1,42 @@
+classDiagram
+    class ProtocolDriver {
+        <<trait>>
+        +connect() Result~()~
+        +read_tags(tags) Result~Vec~Reading~~
+        +write_tag(spec, value) Result~()~
+        +capabilities() Capabilities
+        +health() ConnState
+    }
+    class DriverRegistry {
+        +register(key, factory)
+        +build(device) Box~dyn ProtocolDriver~
+    }
+    class Capabilities {
+        +supports_write bool
+        +supports_subscribe bool
+        +supports_discovery bool
+        +max_batch usize
+    }
+    class TagSpec {
+        +address String
+        +data_type DataType
+        +endian Endian
+        +scale f64
+    }
+    class Reading {
+        +tag_id i64
+        +value f64
+        +quality Quality
+        +ts_ms i64
+    }
+    DriverRegistry --> ProtocolDriver : builds
+    ProtocolDriver --> Reading : produces
+    ProtocolDriver --> Capabilities : declares
+    ProtocolDriver ..> TagSpec : reads
+    ModbusDriver ..|> ProtocolDriver
+    MqttDriver ..|> ProtocolDriver
+    OpcUaDriver ..|> ProtocolDriver
+    S7Driver ..|> ProtocolDriver
+    EthernetIpDriver ..|> ProtocolDriver
+    Dnp3Driver ..|> ProtocolDriver
+    BacnetDriver ..|> ProtocolDriver

@@ -1,0 +1,18 @@
+flowchart TD
+    CLI[voltrus-cli] --> CORE[voltrus-core<br/>binary]
+    CORE --> API[voltrus-api]
+    CORE --> DB[voltrus-db]
+    CORE --> PROTO[voltrus-protocols]
+    CORE --> FLOW[voltrus-flow]
+    CORE --> AUTH[voltrus-auth]
+    CORE --> ANL[voltrus-analytics]
+    CORE --> LIC[voltrus-license]
+
+    API --> DB
+    API --> AUTH
+    PROTO --> DB
+    FLOW --> DB
+    FLOW --> PROTO
+    ANL --> DB
+    AUTH --> DB
+    LIC --> DB

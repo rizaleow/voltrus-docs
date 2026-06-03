@@ -1,0 +1,25 @@
+flowchart TD
+    subgraph paid["Voltrus paid products"]
+        Core["Voltrus Core<br/>hub SCADA"]
+        PLC["Voltrus PLC<br/>softPLC IDE $149"]
+        HMI["Voltrus HMI<br/>panel designer $149"]
+        MBP["Modbus Poll<br/>simulator $9.99"]
+    end
+    subgraph oss["Open source"]
+        RustRED["RustRED<br/>flow runtime AGPL-3.0"]
+    end
+    subgraph free["Free macOS tools"]
+        DBUI["DB browsers<br/>Postgres/SQL/MSSQL"]
+        Explorers["Protocol explorers<br/>S7/BACnet/DNP3/EIP"]
+        Misc["Serial · MQTT · BLE"]
+    end
+
+    Field["Field devices<br/>Modbus/MQTT/OPC-UA/…"]
+
+    PLC -- "exposes tags" --> Core
+    HMI -- "binds to tags" --> Core
+    HMI -- "binds to tags" --> PLC
+    Core -- "polls" --> Field
+    RustRED -- "MQTT/HTTP feed" --> Core
+    MBP -- "simulates devices" --> Core
+    MBP -- "tests drivers" --> Field

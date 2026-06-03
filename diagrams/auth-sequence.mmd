@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant U as Browser
+    participant V as Voltrus Core
+    participant I as OIDC Provider
+    U->>V: GET /login (SSO)
+    V->>U: 302 redirect to authorize URL
+    U->>I: GET authorize (client_id, redirect_uri, state, nonce)
+    I->>U: login + consent
+    U->>I: credentials
+    I->>U: 302 redirect_uri?code=...&state=...
+    U->>V: GET redirect_uri?code=...
+    V->>I: POST token (code, client_secret)
+    I->>V: id_token + access_token
+    V->>I: GET userinfo (access_token)
+    I->>V: claims (sub, email, groups)
+    V->>V: map groups to role, JIT provision user
+    V->>U: Set-Cookie JWT session

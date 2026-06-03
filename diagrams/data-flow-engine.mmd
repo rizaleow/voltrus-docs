@@ -1,0 +1,7 @@
+flowchart LR
+    TRIG[modbus trigger\ntank_level] --> THR{threshold\n> 80%}
+    THR -->|crossed| EXPR[expression\npct = level / cap * 100]
+    EXPR --> HTTP[http_out\nPOST Slack webhook]
+    THR -->|crossed| ALRM[alarm_out\ncritical]
+    EXPR --> DSO[data_source_out\nvirtual tag: tank_pct]
+    DSO --> SSE[SSE stream + dashboard]

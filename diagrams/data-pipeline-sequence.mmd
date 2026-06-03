@@ -1,0 +1,37 @@
+sequenceDiagram
+    participant DEV as Field device
+    participant POLL as Poller task
+    participant DEC as Decoder
+    participant CACHE as Live tag cache
+    participant ALRM as Alarm engine
+    participant SSE as SSE broadcaster
+    participant PERS as Persister
+    participant DB as SQLite
+    participant RET as Retention worker
+    participant ARC as archive_dir
+
+    loop every interval_ms
+        POLL->>DEV: read registers
+        DEV-->>POLL: raw words
+        POLL->>DEC: endian decode -> scale
+        DEC->>DEC: deadband filter (per-tag)
+        alt change >= deadband
+            DEC->>CACHE: update latest value
+            CACHE->>SSE: broadcast (watch)
+            CACHE->>ALRM: evaluate thresholds
+            ALRM-->>SSE: alarm event
+        else suppressed
+            DEC--xCACHE: skip write
+        end
+    end
+
+    loop every persist_interval_secs
+        PERS->>CACHE: snapshot dirty tags
+        PERS->>DB: batch INSERT samples (tier=raw)
+    end
+
+    loop retention schedule
+        RET->>DB: downsample raw->hourly->daily
+        RET->>ARC: archive expiring tiers
+        RET->>DB: prune past keep_secs
+    end

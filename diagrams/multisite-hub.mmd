@@ -1,0 +1,7 @@
+flowchart TD
+    HUB[Voltrus Hub<br/>aggregates all sites]
+    A[Plant A - Jakarta<br/>Voltrus Core :3000]
+    B[Plant B - Surabaya<br/>Voltrus Core :3000]
+    A -->|SSE tags + devices| HUB
+    B -->|SSE tags + devices| HUB
+    HUB --> UI[Hub dashboards / API / alarms]
